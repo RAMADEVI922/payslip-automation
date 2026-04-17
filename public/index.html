@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip Automation System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Payslip Automation System</h1>
+                <p class="subtitle">Manage payslips and employee records</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Navigation Tabs -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="send-payslips">
+                    <span class="icon">📧</span>
+                    Send Payslips
+                </button>
+                <button class="tab-button" data-tab="manage-members">
+                    <span class="icon">👥</span>
+                    Add / Edit Member
+                </button>
+            </div>
+
+            <!-- Tab 1: Send Payslips -->
+            <section id="send-payslips" class="tab-content active">
+                <div class="section-header">
+                    <h2>Send Payslips to Employees</h2>
+                    <p>Generate and send PDF payslips to all employees in the system</p>
+                </div>
+
+                <div class="send-payslips-container">
+                    <!-- Info Box -->
+                    <div class="info-box">
+                        <h3>How it works:</h3>
+                        <ul>
+                            <li>✓ Reads employee data from Excel file</li>
+                            <li>✓ Generates professional PDF payslips</li>
+                            <li>✓ Sends PDFs via email to employees</li>
+                            <li>✓ Supports batch processing for all employees</li>
+                        </ul>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions">
+                        <button class="btn btn-primary" id="send-btn" onclick="sendPayslips()">
+                            <span class="btn-icon">🚀</span>
+                            Send Payslips Now
+                        </button>
+                    </div>
+
+                    <!-- Status Box -->
+                    <div id="status-box" class="status-box" style="display: none;">
+                        <div class="status-header">
+                            <h3>Processing Status</h3>
+                            <span class="status-badge">Processing...</span>
+                        </div>
+
+                        <div class="status-details">
+                            <p><strong>Current Employee:</strong> <span id="current-emp">-</span></p>
+                            <p><strong>Progress:</strong> <span id="progress-percent">0</span>%</p>
+
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Box -->
+                    <div id="results-box" class="results-box" style="display: none;">
+                        <div class="results-header">
+                            <h3>Send Results</h3>
+                            <span id="result-status" class="status-badge success">Completed</span>
+                        </div>
+
+                        <div class="results-summary">
+                            <div class="result-item">
+                                <span>Total Employees:</span>
+                                <strong id="total-emp">0</strong>
+                            </div>
+                            <div class="result-item">
+                                <span>Successfully Sent:</span>
+                                <strong id="sent-emp" class="success-text">0</strong>
+                            </div>
+                            <div class="result-item">
+                                <span>Failed:</span>
+                                <strong id="failed-emp" class="error-text">0</strong>
+                            </div>
+                        </div>
+
+                        <!-- Success List -->
+                        <div id="success-list" style="display: none;">
+                            <h4>✓ Successfully Sent:</h4>
+                            <ul id="success-items"></ul>
+                        </div>
+
+                        <!-- Failed List -->
+                        <div id="failed-list" style="display: none;">
+                            <h4>✗ Failed:</h4>
+                            <ul id="failed-items"></ul>
+                        </div>
+
+                        <div class="actions" style="margin-top: 20px;">
+                            <button class="btn btn-secondary" onclick="resetPayslipUI()">Back to Send</button>
+                        </div>
+                    </div>
+
+                    <!-- Error Box -->
+                    <div id="error-box" class="error-box" style="display: none;">
+                        <h3>Error</h3>
+                        <p id="error-message"></p>
+                        <button class="btn btn-secondary" onclick="resetPayslipUI()">Try Again</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Manage Members -->
+            <section id="manage-members" class="tab-content">
+                <div class="section-header">
+                    <h2>Add / Edit Members</h2>
+                    <p>Manage employee records in the system</p>
+                </div>
+
+                <div class="manage-members-container">
+                    <!-- Members Table -->
+                    <div class="members-section">
+                        <div class="section-title">
+                            <h3>Current Members</h3>
+                            <button class="btn btn-small" onclick="toggleAddForm()">+ Add New Member</button>
+                        </div>
+
+                        <div id="members-table-container">
+                            <table class="members-table" id="members-table">
+                                <thead>
+                                    <tr>
+                                        <th>Employee ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="members-tbody">
+                                    <tr>
+                                        <td colspan="4" style="text-align: center; padding: 20px;">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Add/Edit Form -->
+                    <div id="form-container" class="form-section" style="display: none;">
+                        <div class="form-header">
+                            <h3>Add / Edit Member</h3>
+                            <button class="btn-close" onclick="toggleAddForm()">✕</button>
+                        </div>
+
+                        <form id="member-form" onsubmit="saveMember(event)">
+                            <div class="form-group">
+                                <label for="empId">Employee ID *</label>
+                                <input type="text" id="empId" name="empId" required 
+                                       placeholder="e.g., HHT019" 
+                                       onchange="checkEmployeeExists()">
+                                <span id="duplicate-warning" style="color: #d32f2f; display: none;">
+                                    This Employee ID already exists
+                                </span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="name">Name *</label>
+                                <input type="text" id="name" name="name" required 
+                                       placeholder="Employee's full name">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="email">Email *</label>
+                                <input type="email" id="email" name="email" required 
+                                       placeholder="employee@example.com">
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Save Member</button>
+                                <button type="button" class="btn btn-secondary" onclick="toggleAddForm()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+
+                        <div id="form-message" class="form-message" style="display: none;"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
